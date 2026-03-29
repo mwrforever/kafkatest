@@ -86,15 +86,14 @@ public class RocketMQ4BatchProducer {
                 messageList.add(message);
             }
 
-            SendResult[] results = producer.send(messageList);
+            // 注意：RocketMQ 4.x 的批量发送实际返回单个 SendResult
+            SendResult result = producer.send(messageList);
 
             List<SendResult> resultList = new ArrayList<>();
-            for (SendResult result : results) {
-                resultList.add(result);
-            }
+            resultList.add(result);
 
-            System.out.printf("[ROCKETMQ] Batch send: topic=%s, count=%d, success=%d%n",
-                topic, messages.size(), resultList.size());
+            System.out.printf("[ROCKETMQ] Batch send: topic=%s, count=%d, status=%s%n",
+                topic, messages.size(), result.getSendStatus());
 
             return resultList;
         } catch (Exception e) {
@@ -119,12 +118,10 @@ public class RocketMQ4BatchProducer {
                 messageList.add(message);
             }
 
-            SendResult[] results = producer.send(messageList);
+            SendResult result = producer.send(messageList);
 
             List<SendResult> resultList = new ArrayList<>();
-            for (SendResult result : results) {
-                resultList.add(result);
-            }
+            resultList.add(result);
 
             return resultList;
         } catch (Exception e) {
@@ -152,12 +149,10 @@ public class RocketMQ4BatchProducer {
                 messageList.add(message);
             }
 
-            SendResult[] results = producer.send(messageList);
+            SendResult result = producer.send(messageList);
 
             List<SendResult> resultList = new ArrayList<>();
-            for (SendResult result : results) {
-                resultList.add(result);
-            }
+            resultList.add(result);
 
             return resultList;
         } catch (Exception e) {

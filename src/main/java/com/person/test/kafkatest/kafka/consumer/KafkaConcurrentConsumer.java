@@ -109,10 +109,11 @@ public class KafkaConcurrentConsumer {
 
                 // 按分区分组，每个分区的消息提交到线程池
                 Map<TopicPartition, List<ConsumerRecord<String, String>>> recordsByPartition =
-                    records.asJavaStream()
-                        .collect(java.util.stream.Collectors.groupingBy(
-                            record -> new TopicPartition(record.topic(), record.partition())
-                        ));
+                    new java.util.HashMap<>();
+                for (ConsumerRecord<String, String> record : records) {
+                    TopicPartition tp = new TopicPartition(record.topic(), record.partition());
+                    recordsByPartition.computeIfAbsent(tp, k -> new java.util.ArrayList<>()).add(record);
+                }
 
                 // 为每个分区创建一个处理任务
                 List<Future<?>> futures = new ArrayList<>();
@@ -160,10 +161,11 @@ public class KafkaConcurrentConsumer {
 
                 // 按分区并发处理
                 Map<TopicPartition, List<ConsumerRecord<String, String>>> recordsByPartition =
-                    records.asJavaStream()
-                        .collect(java.util.stream.Collectors.groupingBy(
-                            record -> new TopicPartition(record.topic(), record.partition())
-                        ));
+                    new java.util.HashMap<>();
+                for (ConsumerRecord<String, String> record : records) {
+                    TopicPartition tp = new TopicPartition(record.topic(), record.partition());
+                    recordsByPartition.computeIfAbsent(tp, k -> new java.util.ArrayList<>()).add(record);
+                }
 
                 CountDownLatch latch = new CountDownLatch(recordsByPartition.size());
 

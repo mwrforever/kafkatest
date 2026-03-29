@@ -62,21 +62,22 @@ public class CustomPartitionerProducer {
      * 使用轮询分区器创建生产者
      */
     public static CustomPartitionerProducer withRoundRobin(String bootstrapServers) {
-        return new CustomPartitionerProducer(bootstrapServers, RoundRobinPartitioner.class);
+        return new CustomPartitionerProducer(bootstrapServers, org.apache.kafka.clients.producer.RoundRobinPartitioner.class);
     }
 
     /**
      * 使用哈希分区器创建生产者
      */
     public static CustomPartitionerProducer withHash(String bootstrapServers) {
-        return new CustomPartitionerProducer(bootstrapServers, HashPartitioner.class);
+        // 使用默认分区器（基于key的哈希）
+        return new CustomPartitionerProducer(bootstrapServers, org.apache.kafka.clients.producer.internals.DefaultPartitioner.class);
     }
 
     /**
      * 使用默认分区器创建生产者
      */
     public static CustomPartitionerProducer withDefault(String bootstrapServers) {
-        return new CustomPartitionerProducer(bootstrapServers, org.apache.kafka.clients.producer.DefaultPartitioner.class);
+        return new CustomPartitionerProducer(bootstrapServers, org.apache.kafka.clients.producer.internals.DefaultPartitioner.class);
     }
 
     /**

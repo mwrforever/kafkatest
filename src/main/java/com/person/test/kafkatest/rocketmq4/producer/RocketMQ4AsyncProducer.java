@@ -213,26 +213,13 @@ public class RocketMQ4AsyncProducer {
      * @param keys    消息键
      * @param body    消息体
      * @param timeout 超时时间
+     * @param unit    时间单位
      * @return SendResult 发送结果
      */
     public SendResult sendAsyncWithTimeout(String topic, String tags, String keys, String body,
                                           long timeout, TimeUnit unit) throws Exception {
         Message message = new Message(topic, tags, keys, body.getBytes(RemotingHelper.DEFAULT_CHARSET));
-
-        SendCallback callback = new SendCallback() {
-            @Override
-            public void onSuccess(SendResult result) {
-                // 完成
-            }
-
-            @Override
-            public void onException(Throwable e) {
-                // 失败
-            }
-        };
-
-        // 异步发送但等待结果
-        return producer.send(message, callback, timeout);
+        return producer.send(message, timeout);
     }
 
     /**

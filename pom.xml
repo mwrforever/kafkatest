@@ -28,6 +28,7 @@
     </scm>
     <properties>
         <java.version>17</java.version>
+        <rocketmq.version>4.9.6</rocketmq.version>
     </properties>
     <dependencies>
         <dependency>
@@ -56,23 +57,12 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- RocketMQ 4.x Client -->
+        <!-- RocketMQ Client (通过 profile 切换 4.x 或 5.x) -->
+        <!-- 默认使用 4.x，要使用 5.x 请激活 profile: mvn compile -P rocketmq5 -->
         <dependency>
             <groupId>org.apache.rocketmq</groupId>
             <artifactId>rocketmq-client</artifactId>
-            <version>4.9.6</version>
-        </dependency>
-
-        <!-- RocketMQ 5.x Proxy -->
-        <dependency>
-            <groupId>org.apache.rocketmq</groupId>
-            <artifactId>rocketmq-proxy</artifactId>
-            <version>5.1.0</version>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.rocketmq</groupId>
-            <artifactId>rocketmq-proxy-client</artifactId>
-            <version>5.1.0</version>
+            <version>${rocketmq.version}</version>
         </dependency>
 
         <!-- Test dependencies -->
@@ -109,5 +99,26 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- RocketMQ 4.x (默认) -->
+        <profile>
+            <id>rocketmq4</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <properties>
+                <rocketmq.version>4.9.6</rocketmq.version>
+            </properties>
+        </profile>
+
+        <!-- RocketMQ 5.x -->
+        <profile>
+            <id>rocketmq5</id>
+            <properties>
+                <rocketmq.version>5.1.0</rocketmq.version>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>

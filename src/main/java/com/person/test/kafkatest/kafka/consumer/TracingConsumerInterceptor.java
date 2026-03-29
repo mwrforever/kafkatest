@@ -3,6 +3,8 @@ package com.person.test.kafkatest.kafka.consumer;
 import org.apache.kafka.clients.consumer.ConsumerInterceptor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.header.Header;
 
 import java.nio.charset.StandardCharsets;
@@ -70,12 +72,12 @@ public class TracingConsumerInterceptor implements ConsumerInterceptor<String, S
      * @param offsets 提交的偏移量映射
      */
     @Override
-    public void onCommit(Map<TopicPartition, Long> offsets) {
-        for (Map.Entry<TopicPartition, Long> entry : offsets.entrySet()) {
+    public void onCommit(Map<TopicPartition, OffsetAndMetadata> offsets) {
+        for (Map.Entry<TopicPartition, OffsetAndMetadata> entry : offsets.entrySet()) {
             System.out.printf("[TRACE] Committed: topic=%s, partition=%d, offset=%d%n",
                 entry.getKey().topic(),
                 entry.getKey().partition(),
-                entry.getValue());
+                entry.getValue().offset());
         }
     }
 

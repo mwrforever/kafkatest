@@ -54,10 +54,6 @@ public class RocketMQ4TransactionProducer {
         producer.setSendMsgTimeout(3000);
         // 设置事务监听器
         producer.setTransactionListener(transactionListener);
-        // 事务超时时间（秒）
-        producer.setTransactionTimeout(60);
-        // 事务检查间隔
-        producer.setTransactionCheckInterval(1000);
 
         start();
     }
@@ -121,22 +117,9 @@ public class RocketMQ4TransactionProducer {
         try {
             Message message = new Message(topic, tags, keys, body.getBytes());
 
-            producer.sendMessageInTransaction(message, args, new org.apache.rocketmq.client.producer.TransactionListener() {
-                @Override
-                public org.apache.rocketmq.client.producer.LocalTransactionState executeLocalTransaction(Message msg, Object arg) {
-                    TransactionSendResult result = new TransactionSendResult();
-                    result.setMsgId(msg.getMsgId());
-                    if (onSuccess != null) {
-                        onSuccess.accept(result);
-                    }
-                    return org.apache.rocketmq.client.producer.LocalTransactionState.COMMIT_MESSAGE;
-                }
-
-                @Override
-                public org.apache.rocketmq.client.producer.LocalTransactionState checkLocalTransaction(MessageExt msg) {
-                    return org.apache.rocketmq.client.producer.LocalTransactionState.COMMIT_MESSAGE;
-                }
-            });
+            // 发送事务消息（异步模式）
+            producer.sendMessageInTransaction(message, args);
+            // 注意：实际结果通过 TransactionListener 的回调处理
         } catch (Exception e) {
             if (onFailure != null) {
                 onFailure.accept(e);

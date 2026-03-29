@@ -1,0 +1,70 @@
+spring:
+  application:
+    name: kafka-test
+
+  # ===========================================
+  # Kafka 配置
+  # ===========================================
+  kafka:
+    # Kafka 服务地址，支持多个 broker（用逗号分隔）
+    # 格式：host1:port1,host2:port2
+    bootstrap-servers: localhost:9092
+
+    # 生产者配置
+    producer:
+      # 消息 key 的序列化器，将 Java 对象转为字节数组
+      # Kafka 使用该序列化器对消息 key 进行编码
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # 消息 value 的序列化器，将 Java 对象转为字节数组
+      # 这里使用 String 序列化，适合文本消息
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # 应答机制，控制消息确认方式
+      # - all / -1: 等待所有副本确认，最高的可靠性
+      # - 1: 仅等待 leader 确认
+      # - 0: 不等待确认，最高效率但可能丢消息
+      acks: all
+
+      # 发送失败时的重试次数
+      # Kafka 具有分区 Leader 选举机制，重试可应对临时故障
+      retries: 3
+
+    # 消费者配置
+    consumer:
+      # 消费者组 ID，同一组的消费者共同消费主题分区
+      # 不同组之间相互独立，每个组都会消费完整消息
+      group-id: kafka-test-group
+
+      # 消息 key 的反序列化器，与生产者对应
+      # 将字节数组转回原始对象类型
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # 消息 value 的反序列化器，与生产者对应
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # 当没有初始偏移量或偏移量已失效时的行为
+      # - earliest: 从最早的未消费消息开始（可能重复消费）
+      # - latest: 从最新消息开始（跳过历史消息）
+      # - none: 若无有效偏移量则抛出异常
+      auto-offset-reset: earliest
+
+      # 是否自动提交消费偏移量
+      # true: Kafka 客户端按 auto.commit.interval.ms 周期自动提交
+      # false: 需手动调用 commitSync() 或使用 @EnableAutoCommit=false
+      enable-auto-commit: true
+
+  # ===========================================
+  # JDBC 配置（按需启用）
+  # ===========================================
+  datasource:
+    # 数据库连接 URL
+    # useSSL=false: 禁用 SSL 连接
+    # serverTimezone=UTC: 设置服务器时区为 UTC
+    url: jdbc:mysql://localhost:3306/test_db?useSSL=false&serverTimezone=UTC
+    # 数据库用户名
+    username: root
+    # 数据库密码（生产环境建议使用环境变量或加密配置）
+    password: root
+    # JDBC 驱动类名，MySQL 8.x 使用此驱动
+    driver-class-name: com.mysql.cj.jdbc.Driver

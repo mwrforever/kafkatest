@@ -249,8 +249,9 @@ public class KafkaExactlyOnceConsumer {
                     continue;
                 }
 
-                for (ConsumerRecord<String, String> record : partitionRecords) {
-                    for (ConsumerRecord<String, String> record : records) {
+                for (TopicPartition partition : records.partitions()) {
+                    List<ConsumerRecord<String, String>> partitionRecords = records.records(partition);
+                    for (ConsumerRecord<String, String> record : partitionRecords) {
                         // 生成消息唯一 ID
                         String messageId = String.format("%s-%d-%d",
                             record.topic(), record.partition(), record.offset());
@@ -266,10 +267,7 @@ public class KafkaExactlyOnceConsumer {
             close();
         }
 
-        return validator;
     }
-
-    private List<ConsumerRecord<String, String>> partitionRecords;
 
     /**
      * 关闭消费者和生产者

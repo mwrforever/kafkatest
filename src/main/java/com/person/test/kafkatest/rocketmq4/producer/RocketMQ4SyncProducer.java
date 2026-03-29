@@ -242,21 +242,21 @@ public class RocketMQ4SyncProducer {
      *
      * @param topic  目标主题
      * @param msgs  消息列表
-     * @return 发送结果列表
+     * @return 发送结果
      */
-    public java.util.List<SendResult> sendBatch(String topic, java.util.List<String> msgs) {
+    public SendResult sendBatch(String topic, java.util.List<String> msgs) {
         try {
             java.util.List<Message> messages = new java.util.ArrayList<>();
             for (String body : msgs) {
                 messages.add(new Message(topic, "*", "", body.getBytes(RemotingHelper.DEFAULT_CHARSET)));
             }
 
-            java.util.List<SendResult> results = producer.send(messages);
-            System.out.printf("[ROCKETMQ] Batch send: count=%d, success=%d%n",
+            SendResult result = producer.send(messages);
+            System.out.printf("[ROCKETMQ] Batch send: count=%d, status=%s%n",
                 msgs.size(),
-                results.stream().filter(r -> r.getSendStatus() == SendStatus.SEND_OK).count());
+                result.getSendStatus());
 
-            return results;
+            return result;
         } catch (Exception e) {
             throw new RuntimeException("Failed to send batch messages", e);
         }

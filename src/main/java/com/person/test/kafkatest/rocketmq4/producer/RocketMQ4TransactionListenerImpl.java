@@ -112,9 +112,9 @@ public class RocketMQ4TransactionListenerImpl implements TransactionListener {
 
         if (status == null) {
             // 状态未知，需要再次检查
-            System.out.printf("[TX] Transaction status unknown: transactionId=%s, return UNKNOWN%n",
+            System.out.printf("[TX] Transaction status unknown: transactionId=%s, return UNKNOW%n",
                 transactionId);
-            return LocalTransactionState.UNKNOWN;
+            return LocalTransactionState.UNKNOW;
         }
 
         switch (status.getStatus()) {
@@ -129,7 +129,7 @@ public class RocketMQ4TransactionListenerImpl implements TransactionListener {
             case UNKNOWN:
             default:
                 System.out.printf("[TX] Transaction unknown: transactionId=%s%n", transactionId);
-                return LocalTransactionState.UNKNOWN;
+                return LocalTransactionState.UNKNOW;
         }
     }
 

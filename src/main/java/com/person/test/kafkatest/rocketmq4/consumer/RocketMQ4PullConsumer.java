@@ -55,7 +55,7 @@ public class RocketMQ4PullConsumer {
     /**
      * 获取指定主题的队列
      */
-    public Set<MessageQueue> fetchSubscribeMessageQueues(String topic) {
+    public Set<MessageQueue> fetchSubscribeMessageQueues(String topic) throws Exception {
         return consumer.fetchSubscribeMessageQueues(topic);
     }
 
@@ -69,7 +69,7 @@ public class RocketMQ4PullConsumer {
      * @return PullResult 拉取结果
      */
     public PullResult pull(MessageQueue mq, long offset, int maxMsgNum) throws Exception {
-        return consumer.pull(mq, null, offset, maxMsgNum);
+        return consumer.pull(mq, "*", offset, maxMsgNum);
     }
 
     /**

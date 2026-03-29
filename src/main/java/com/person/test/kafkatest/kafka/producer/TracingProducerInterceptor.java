@@ -119,11 +119,10 @@ public class TracingProducerInterceptor implements ProducerInterceptor<String, S
     }
 
     private String extractTraceId(RecordMetadata metadata) {
-        if (metadata != null && metadata.headers() != null) {
-            Header traceHeader = metadata.headers().lastHeader(TRACE_ID_HEADER);
-            if (traceHeader != null) {
-                return new String(traceHeader.value(), StandardCharsets.UTF_8);
-            }
+        // 注意：RecordMetadata 不包含 headers，无法直接提取
+        // 实际生产环境中可以使用 offset 作为关联键来追踪
+        if (metadata != null) {
+            return "offset:" + metadata.offset();
         }
         return "unknown";
     }

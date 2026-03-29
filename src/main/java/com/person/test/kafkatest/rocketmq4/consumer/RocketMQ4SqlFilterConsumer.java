@@ -54,7 +54,8 @@ public class RocketMQ4SqlFilterConsumer {
     public void subscribe(String topic, String sqlExpression) {
         try {
             // SQL 过滤需要在 broker 配置 enableFilterProperty=true
-            consumer.subscribe(topic, MessageExt.NULL, sqlExpression);
+            // 对于 SQL 过滤，tag expression 设置为 * 即可
+            consumer.subscribe(topic, "*", sqlExpression);
             System.out.println("[SQL] Subscribed: topic=" + topic + ", sql=" + sqlExpression);
         } catch (Exception e) {
             throw new RuntimeException("Failed to subscribe", e);

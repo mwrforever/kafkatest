@@ -3,6 +3,7 @@ package com.person.test.kafkatest.kafka.consumer;
 import org.apache.kafka.clients.consumer.ConsumerInterceptor;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
+import org.apache.kafka.clients.consumer.OffsetAndMetadata;
 import org.apache.kafka.common.TopicPartition;
 
 import java.time.Duration;
@@ -52,12 +53,12 @@ public class MetricsConsumerInterceptor implements ConsumerInterceptor<String, S
     }
 
     @Override
-    public void onCommit(Map<TopicPartition, Long> offsets) {
-        for (Map.Entry<TopicPartition, Long> entry : offsets.entrySet()) {
+    public void onCommit(Map<TopicPartition, OffsetAndMetadata> offsets) {
+        for (Map.Entry<TopicPartition, OffsetAndMetadata> entry : offsets.entrySet()) {
             TopicPartition tp = entry.getKey();
             PartitionMetrics metrics = partitionMetrics.get(tp);
             if (metrics != null) {
-                metrics.setLastCommittedOffset(entry.getValue());
+                metrics.setLastCommittedOffset(entry.getValue().offset());
             }
         }
     }

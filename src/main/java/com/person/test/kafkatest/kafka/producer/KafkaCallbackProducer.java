@@ -9,6 +9,7 @@ import org.springframework.kafka.support.SendResult;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -72,14 +73,10 @@ public class KafkaCallbackProducer {
     public ProducerRecord<String, String> sendWithCallback(String topic, String key, String value,
                                                             Callback callback) {
         ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
-        kafkaTemplate.send(record).addCallback(
-            result -> callback.onCompletion(
-                result.getRecordMetadata(),
-                null
-            ),
-            ex -> callback.onCompletion(
-                null,
-                ex
+        kafkaTemplate.send(record).whenComplete(
+            (result, ex) -> callback.onCompletion(
+                result != null ? result.getRecordMetadata() : null,
+                ex instanceof Exception ? (Exception) ex : new Exception(ex)
             )
         );
         return record;
@@ -103,13 +100,10 @@ public class KafkaCallbackProducer {
         AtomicReference<SendResult<String, String>> resultRef = new AtomicReference<>();
         AtomicReference<Exception> exRef = new AtomicReference<>();
 
-        kafkaTemplate.send(record).addCallback(
-            result -> {
+        kafkaTemplate.send(record).whenComplete(
+            (result, ex) -> {
                 resultRef.set(result);
-                latch.countDown();
-            },
-            ex -> {
-                exRef.set(ex);
+                exRef.set(ex instanceof Exception ? (Exception) ex : new Exception(ex));
                 latch.countDown();
             }
         );
@@ -138,15 +132,16 @@ public class KafkaCallbackProducer {
                            java.util.function.Consumer<RecordMetadata> onSuccess,
                            java.util.function.Consumer<Exception> onFailure) {
         ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
-        kafkaTemplate.send(record).addCallback(
-            result -> {
-                if (onSuccess != null) {
-                    onSuccess.accept(result.getRecordMetadata());
-                }
-            },
-            ex -> {
-                if (onFailure != null) {
-                    onFailure.accept(ex);
+        kafkaTemplate.send(record).whenComplete(
+            (result, ex) -> {
+                if (ex != null) {
+                    if (onFailure != null) {
+                        onFailure.accept(ex instanceof Exception ? (Exception) ex : new Exception(ex));
+                    }
+                } else {
+                    if (onSuccess != null) {
+                        onSuccess.accept(result.getRecordMetadata());
+                    }
                 }
             }
         );
@@ -178,13 +173,13 @@ public class KafkaCallbackProducer {
             String value = msg[1];
             ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
 
-            kafkaTemplate.send(record).addCallback(
-                result -> {
-                    results.add(result);
-                    latch.countDown();
-                },
-                ex -> {
-                    errors.add(ex);
+            kafkaTemplate.send(record).whenComplete(
+                (result, ex) -> {
+                    if (ex != null) {
+                        errors.add(ex instanceof Exception ? (Exception) ex : new Exception(ex));
+                    } else {
+                        results.add(result);
+                    }
                     latch.countDown();
                 }
             );

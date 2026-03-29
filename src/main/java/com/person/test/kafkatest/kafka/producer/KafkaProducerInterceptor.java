@@ -1,7 +1,12 @@
 package com.person.test.kafkatest.kafka.producer;
 
 import org.apache.kafka.clients.producer.*;
+import org.apache.kafka.common.header.Header;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.kafka.core.DefaultKafkaProducerFactory;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.core.ProducerFactory;
+import org.springframework.kafka.support.SendResult;
 
 import java.util.ArrayList;
 import java.util.HashMap;

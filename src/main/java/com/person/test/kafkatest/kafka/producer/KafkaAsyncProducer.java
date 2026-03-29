@@ -9,6 +9,7 @@ import org.springframework.kafka.support.SendResult;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -86,7 +87,7 @@ public class KafkaAsyncProducer {
      * 异步发送消息（带回调函数）
      *
      * <p><strong>底层流程：</strong>
-     * 1. 调用 send() 立即返回 ListenableFuture
+     * 1. 调用 send() 立即返回 CompletableFuture
      * 2. Producer 后台线程完成序列化、分区、发送
      * 3. 收到 Broker ACK 后触发 Callback.onCompletion()
      * 4. 如果发送失败，exception 不为 null
@@ -100,12 +101,17 @@ public class KafkaAsyncProducer {
      * @param key     消息键
      * @param value   消息体
      * @param callback 发送完成回调函数
-     * @return ListenableFuture<SendResult> 可用于监听发送结果
+     * @return CompletableFuture<SendResult> 可用于监听发送结果
      */
-    public ListenableFuture<SendResult<String, String>> sendAsync(String topic, String key, String value,
+    public CompletableFuture<SendResult<String, String>> sendAsync(String topic, String key, String value,
                                                                    Callback callback) {
         ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
-        return kafkaTemplate.send(record);
+        return kafkaTemplate.send(record).whenComplete(
+            (result, ex) -> callback.onCompletion(
+                result != null ? result.getRecordMetadata() : null,
+                ex instanceof Exception ? (Exception) ex : new Exception(ex)
+            )
+        );
     }
 
     /**
@@ -121,15 +127,16 @@ public class KafkaAsyncProducer {
                           java.util.function.Consumer<RecordMetadata> onSuccess,
                           java.util.function.Consumer<Exception> onFailure) {
         ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
-        kafkaTemplate.send(record).addCallback(
-            result -> {
-                if (onSuccess != null) {
-                    onSuccess.accept(result.getRecordMetadata());
-                }
-            },
-            ex -> {
-                if (onFailure != null) {
-                    onFailure.accept(ex);
+        kafkaTemplate.send(record).whenComplete(
+            (result, ex) -> {
+                if (ex != null) {
+                    if (onFailure != null) {
+                        onFailure.accept(ex instanceof Exception ? (Exception) ex : new Exception(ex));
+                    }
+                } else {
+                    if (onSuccess != null) {
+                        onSuccess.accept(result.getRecordMetadata());
+                    }
                 }
             }
         );
@@ -141,9 +148,9 @@ public class KafkaAsyncProducer {
      * @param topic 目标主题
      * @param key   消息键
      * @param value 消息体
-     * @return ListenableFuture<SendResult>
+     * @return CompletableFuture<SendResult>
      */
-    public ListenableFuture<SendResult<String, String>> sendAsync(String topic, String key, String value) {
+    public CompletableFuture<SendResult<String, String>> sendAsync(String topic, String key, String value) {
         ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
         return kafkaTemplate.send(record);
     }
@@ -188,9 +195,8 @@ public class KafkaAsyncProducer {
             String value = parts.length > 1 ? parts[1] : "";
 
             ProducerRecord<String, String> record = new ProducerRecord<>(topic, key, value);
-            kafkaTemplate.send(record).addCallback(
-                result -> latch.countDown(),
-                ex -> latch.countDown()
+            kafkaTemplate.send(record).whenComplete(
+                (result, ex) -> latch.countDown()
             );
         }
 
