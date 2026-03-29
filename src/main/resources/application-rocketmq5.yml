@@ -1,0 +1,29 @@
+rocketmq:
+  5:
+    # ===========================================
+    # RocketMQ 5.x Proxy 基础配置
+    # ===========================================
+    # Proxy 地址（gRPC 协议）
+    # RocketMQ 5.x 使用 Proxy 层暴露服务，客户端通过 gRPC 通信
+    # 格式：host:8081
+    proxy-addr: localhost:8081
+
+    # 认证凭证
+    # RocketMQ 5.x 要求配置 Access Key 和 Secret Key
+    credentials:
+      access-key: rocketmq
+      secret-key: 12345678
+
+    # ===========================================
+    # RocketMQ 5.x 生产者配置
+    # ===========================================
+    producer:
+      # 生产者组名
+      group: producer-group-5x
+
+    # ===========================================
+    # RocketMQ 5.x 消费者配置
+    # ===========================================
+    consumer:
+      # 消费者组名
+      group: consumer-group-5x

@@ -1,0 +1,117 @@
+spring:
+  kafka:
+    # ===========================================
+    # Kafka 基础配置
+    # ===========================================
+    # Kafka Broker 地址，支持多个 broker（用逗号分隔）
+    # 格式：host1:port1,host2:port2
+    # 生产环境建议至少配置 3 个 Broker 以实现高可用
+    bootstrap-servers: localhost:9092
+
+    # ===========================================
+    # Kafka 生产者配置
+    # ===========================================
+    producer:
+      # 消息 key 的序列化器，将 Java 对象转为字节数组
+      # Kafka 使用该序列化器对消息 key 进行编码
+      # 推荐使用 StringSerializer（简单场景）或 JSON/Avro（复杂场景）
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # 消息 value 的序列化器，将 Java 对象转为字节数组
+      # 这里使用 String 序列化，适合文本消息
+      # 生产环境推荐使用 JSON 或Protobuf 以支持复杂对象
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+      # 应答机制，控制消息确认方式
+      # - all / -1: 等待所有 ISR 副本确认，最高可靠性（推荐生产环境）
+      # - 1: 仅等待 leader 副本确认，适中可靠性
+      # - 0: 不等待确认，最高效率但可能丢消息
+      acks: all
+
+      # 发送失败时的重试次数
+      # Kafka 具有分区 Leader 选举机制，重试可应对临时故障
+      # 推荐：2-3 次
+      retries: 3
+
+      # 单批次发送的最大字节数
+      # 适当调大可提升吞吐量，但会增加内存占用
+      # 默认：16KB，生产环境可调至 32KB-64KB
+      batch-size: 16384
+
+      # 等待凑满批次的时间（毫秒）
+      # 默认 0：立即发送
+      # 推荐 5-10ms：平衡延迟和吞吐
+      # 注意：设置为 > 0 时会增加延迟但提升吞吐
+      linger-ms: 5
+
+      # Producer 缓冲区总内存大小（字节）
+      # 需要大于 batch.size * 未确认请求数
+      # 默认：32MB
+      buffer-memory: 33554432
+
+      # 单连接最大未确认请求数
+      # 设置过大会导致重试乱序，设置 5 可在保证顺序的同时提供足够并发
+      max-in-flight-requests-per-connection: 5
+
+      # 开启幂等性，防止重试导致消息重复
+      # 推荐生产环境开启，会自动设置 max-in-flight-requests-per-connection=5
+      enable-idempotence: true
+
+    # ===========================================
+    # Kafka 消费者配置
+    # ===========================================
+    consumer:
+      # 消费者组 ID，同一组的消费者共同消费主题分区
+      # 不同组之间相互独立，每个组都会消费完整消息
+      # 重要：组 ID 决定了消费行为和 Rebalance 策略
+      group-id: kafka-test-group
+
+      # 消息 key 的反序列化器，与生产者对应
+      # 将字节数组转回原始对象类型
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # 消息 value 的反序列化器，与生产者对应
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      # 当没有初始偏移量或偏移量已失效时的行为
+      # - earliest: 从最早的未消费消息开始（可能重复消费）
+      # - latest: 从最新消息开始（跳过历史消息）
+      # - none: 若无有效偏移量则抛出异常
+      auto-offset-reset: earliest
+
+      # 是否自动提交消费偏移量
+      # true: Kafka 客户端按 auto.commit.interval.ms 周期自动提交
+      # false: 需手动调用 commitSync() 或使用 AckMode.MANUAL
+      # 推荐生产环境使用手动提交以保证消息可靠性
+      enable-auto-commit: true
+
+      # 自动提交偏移量的周期（毫秒）
+      # 仅在 enable-auto-commit=true 时生效
+      auto-commit-interval-ms: 1000
+
+      # 单次 poll 获取的最大消息数
+      # 调大可提升消费吞吐量，但会增加单次处理时间
+      # 默认：500
+      max-poll-records: 500
+
+      # 消费者的事务隔离级别
+      # - read_uncommitted: 读取所有消息（包括未提交事务）
+      # - read_committed: 仅读取已提交事务的消息（推荐）
+      isolation-level: read_committed
+
+    # ===========================================
+    # Kafka 消费者监听器配置
+    # ===========================================
+    listener:
+      # 消息确认模式（当 enable-auto-commit=false 时生效）
+      # - manual: 手动调用 acknowledgment.acknowledge() 确认
+      # - manual_immediate: 收到消息立即确认
+      # - manual_sync: 手动同步确认
+      # - auto: 自动确认（仅当 enable-auto-commit=true）
+      # - batch: 批量自动确认
+      # 推荐生产环境：manual（配合 enable-auto-commit=false）
+      ack-mode: manual
+
+      # 消费者并发数，建议设置为分区数的倍数
+      # 注意：单分区顺序消费时必须设置为 1
+      concurrency: 3

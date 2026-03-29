@@ -1,0 +1,5 @@
+spring:
+  profiles:
+    active: kafka,rocketmq4,rocketmq5
+  application:
+    name: mq-learning

@@ -1,0 +1,74 @@
+rocketmq:
+  4:
+    # ===========================================
+    # RocketMQ 4.x 基础配置
+    # ===========================================
+    # NameServer 地址，用于发现 Broker
+    # 多个地址用分号分隔：host1:9876;host2:9876
+    # 生产环境建议配置多个 NameServer 实现高可用
+    namesrv-addr: localhost:9876
+
+    # ===========================================
+    # RocketMQ 4.x 生产者配置
+    # ===========================================
+    producer:
+      # 生产者组名
+      # 事务消息时，同一组的生产者实例共享事务状态
+      group: producer-group-4x
+
+      # 发送消息超时时间（毫秒）
+      # 超过此时长未发送成功则抛出异常
+      # 默认：3000ms
+      send-msg-timeout: 3000
+
+      # 发送失败重试次数
+      # 注意：这里指的是发送到不同 Broker 的重试，不是同一 Broker 的重试
+      retry-times-when-send-failed: 2
+
+      # 单条消息最大字节数
+      # 默认：4MB（4194304 字节）
+      # 超过此大小的消息会被拒绝
+      max-message-size: 4194304
+
+      # 异步发送时最大并发数
+      # 默认为 CPU 核心数
+      # async-thread-num: 16
+
+    # ===========================================
+    # RocketMQ 4.x 消费者配置
+    # ===========================================
+    consumer:
+      # 消费者组名
+      # 同一组的消费者实例实现负载均衡
+      group: consumer-group-4x
+
+      # Topic 订阅关系
+      # 格式：Topic名: Tag过滤表达式（* 表示接收所有标签）
+      # Tag 过滤：tag1 || tag2
+      # SQL 过滤：sql expression
+      topic-subscription:
+        TopicTest: "*"
+
+      # 消费模式
+      # - clustering: 集群消费（默认，多个实例分摊消息，推荐生产环境）
+      # - broadcasting: 广播消费（每个实例都消费全量消息）
+      message-model: clustering
+
+      # 最小消费线程数
+      # 并发消费时有效
+      # 默认：20
+      # consume-thread-min: 20
+
+      # 最大消费线程数
+      # 并发消费时有效
+      # 默认：64
+      # consume-thread-max: 64
+
+      # 单次消息拉取最大数量
+      # 默认：32
+      # pull-batch-size: 32
+
+      # 消息消费超时时间（毫秒）
+      # 超过此时长未返回消费结果，消息会被重新投递
+      # 默认：3000ms
+      # consume-timeout: 3000
